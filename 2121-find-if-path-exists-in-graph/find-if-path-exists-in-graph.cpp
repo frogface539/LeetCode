@@ -1,9 +1,26 @@
 class Solution {
 public:
-    bool validPath(int n, vector<vector<int>>& edges, int source, int destination){
-        vector<vector<int>> adj(n);
+    bool dfs(vector<vector<int>>& adj, unordered_map<int,bool>& visited, int& node, int& destination){
+        if(node == destination){
+            return true;
+        }
 
-        for(auto &e : edges){
+        visited[node] = true;
+
+        for(auto& v:adj[node]){
+            if(!visited[v]){
+                if(dfs(adj, visited, v, destination)){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool validPath(int n, vector<vector<int>>& edges, int source, int destination) {
+        vector<vector<int>>adj(n);
+
+        for(auto& e:edges){
             int u = e[0];
             int v = e[1];
 
@@ -12,26 +29,7 @@ public:
         }
 
         unordered_map<int,bool>visited;
-        queue<int>q;
 
-        q.push(source);
-        visited[source] = true;
-
-        while(!q.empty()){
-            int front = q.front();
-            q.pop();
-
-            if(front==destination){
-                return true;
-            }
-
-            for(auto nbr:adj[front]){
-                if(!visited[nbr]){
-                    q.push(nbr);
-                    visited[nbr] = true;
-                }
-            }
-        }
-        return false;
+        return dfs(adj,visited,source, destination);
     }
 };
