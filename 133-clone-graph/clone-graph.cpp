@@ -1,31 +1,46 @@
 class Solution {
-    public:
-    Node* dfs(Node* cur,unordered_map<Node*,Node*>& mp)
-    {
-        vector<Node*> neighbour;
-        Node* clone=new Node(cur->val);
-        mp[cur]=clone;
-            for(auto it:cur->neighbors)
-            {
-                if(mp.find(it)!=mp.end())   
-                {
-                    neighbour.push_back(mp[it]); 
-                }
-                else
-                    neighbour.push_back(dfs(it,mp));
-            }
-            clone->neighbors=neighbour;
-            return clone;
-    }
+public:
     Node* cloneGraph(Node* node) {
-        unordered_map<Node*,Node*> mp;
-        if(node==NULL)
-            return NULL;
-        if(node->neighbors.size()==0)   
-        {
-            Node* clone= new Node(node->val);
-            return clone; 
+        if (!node) return nullptr;
+
+        vector<vector<int>> adj(101);
+        int n = adj.size();
+        vector<bool> visited(n, false);
+
+        queue<Node*> q;
+        q.push(node);
+        visited[node->val] = true;
+
+        while (!q.empty()) {
+            Node* curr = q.front();
+            q.pop();
+
+            for (Node* neighbor : curr->neighbors) {
+                adj[curr->val].push_back(neighbor->val);
+
+                if (!visited[neighbor->val]) {
+                    visited[neighbor->val] = true;
+                    q.push(neighbor);
+                }
+            }
         }
-        return dfs(node,mp);
+
+        vector<Node*> newNodes(n, nullptr);
+
+        for (int i = 1; i < n; i++) {
+            if (visited[i]) {
+                newNodes[i] = new Node(i);
+            }
+        }
+
+        for (int i = 1; i < n; i++) {
+            if (visited[i]) {
+                for (int nei : adj[i]) {
+                    newNodes[i]->neighbors.push_back(newNodes[nei]);
+                }
+            }
+        }
+
+        return newNodes[node->val];
     }
 };
